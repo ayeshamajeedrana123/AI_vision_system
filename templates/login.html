@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — AI Vision Detection System</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/static/style.css?v=2">
+</head>
+<body class="auth-body">
+
+  <div class="grid-texture"></div>
+  <div class="background-glow glow-one"></div>
+  <div class="background-glow glow-two"></div>
+
+  <div class="auth-container">
+
+    <div class="auth-badge">
+      <span class="brand-mark auth-badge-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+          <circle cx="16" cy="16" r="10.5" stroke="currentColor" stroke-width="1.6"/>
+          <circle cx="16" cy="16" r="2.2" fill="currentColor"/>
+          <path d="M16 2v5M16 25v5M2 16h5M25 16h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </span>
+    </div>
+
+    <div class="auth-titles">
+      <span class="brand-eyebrow">AI VISION DETECTION SYSTEM</span>
+      <h1>Machine Vision Console</h1>
+      <p class="auth-subtitle">Restricted access — authorized operators only</p>
+    </div>
+
+    <div class="auth-card">
+
+      <div class="auth-card-top">
+        <span class="section-label">AUTHENTICATION REQUIRED</span>
+      </div>
+
+      {% if error %}
+        <div class="login-error">
+          <span class="error-dot"></span>{{ error }}
+        </div>
+      {% endif %}
+
+      <form method="post" action="/login" class="login-form">
+        <div class="input-group">
+          <label for="username">OPERATOR ID</label>
+          <div class="input-field">
+            <svg class="input-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6">
+              <circle cx="12" cy="8" r="3.4"/>
+              <path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7"/>
+            </svg>
+            <input type="text" id="username" name="username" placeholder="Enter operator ID" required autofocus autocomplete="username">
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label for="password">PASSCODE</label>
+          <div class="input-field">
+            <svg class="input-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6">
+              <rect x="4.5" y="10.5" width="15" height="10" rx="2"/>
+              <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>
+            </svg>
+            <input type="password" id="password" name="password" placeholder="Enter passcode" required autocomplete="current-password">
+          </div>
+        </div>
+
+        <button type="submit" class="primary-button login-submit">
+          <span>◎</span>
+          Authenticate
+        </button>
+      </form>
+
+      <div class="auth-divider"></div>
+
+      <div class="login-status-row">
+        <span class="status-dot"></span>
+        <span>SYSTEM ONLINE</span>
+        <span class="camera-info-divider">•</span>
+        <span>ENCRYPTED SESSION</span>
+      </div>
+
+    </div>
+
+    <div class="login-footnote">
+      <span>AI VISION SYSTEM</span>
+      <span class="dot-sep">·</span>
+      <span>v1.0.0</span>
+    </div>
+
+  </div>
+
+</body>
+</html>

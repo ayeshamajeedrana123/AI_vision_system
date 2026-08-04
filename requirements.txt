@@ -1,0 +1,15 @@
+fastapi
+uvicorn
+opencv-python
+inference-sdk
+python-dotenv
+mediapipe
+numpy
+jinja2
+ultralytics
+torch
+torchvision
+torchaudio
+itsdangerous
+bcrypt
+python-multipart
