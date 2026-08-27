@@ -26,12 +26,20 @@ def calculate_angle(a, b, c):
 
 
 
-def count_fingers(hand_landmarks, handedness):
+def count_fingers(hand_landmarks, handedness, angle_threshold=160):
+    """
+    angle_threshold: how straight a finger must be (in degrees) to count as "extended".
+    Higher = stricter (finger must be very straight). Lower = more lenient.
+    The thumb uses a slightly lower threshold (angle_threshold - 10) since its
+    natural range of motion is different from the other four fingers.
+    """
 
     fingers = 0
 
 
     lm = hand_landmarks
+
+    thumb_threshold = angle_threshold - 10
 
 
     # ==========================
@@ -45,7 +53,7 @@ def count_fingers(hand_landmarks, handedness):
     )
 
 
-    if thumb_angle > 150:
+    if thumb_angle > thumb_threshold:
         fingers += 1
 
 
@@ -60,7 +68,7 @@ def count_fingers(hand_landmarks, handedness):
         lm[8]
     )
 
-    if index_angle > 160:
+    if index_angle > angle_threshold:
         fingers += 1
 
 
@@ -75,7 +83,7 @@ def count_fingers(hand_landmarks, handedness):
         lm[12]
     )
 
-    if middle_angle > 160:
+    if middle_angle > angle_threshold:
         fingers += 1
 
 
@@ -90,7 +98,7 @@ def count_fingers(hand_landmarks, handedness):
         lm[16]
     )
 
-    if ring_angle > 160:
+    if ring_angle > angle_threshold:
         fingers += 1
 
 
@@ -105,7 +113,7 @@ def count_fingers(hand_landmarks, handedness):
         lm[20]
     )
 
-    if pinky_angle > 160:
+    if pinky_angle > angle_threshold:
         fingers += 1
 
 

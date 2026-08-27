@@ -1,7 +1,0 @@
-.env
-.env1
-venv/
-venv312/
-__pycache__/
-*.pyc
-*.pt

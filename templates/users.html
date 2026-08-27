@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block content %}
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-text">
+      <span class="brand-eyebrow">ACCESS MANAGEMENT</span>
+      <h1>Users</h1>
+    </div>
+  </div>
+</header>
+
+<main class="dashboard" style="grid-template-columns: 1fr;">
+
+  {% if message %}
+  <div class="analytics-note">
+    <span>ⓘ</span><span>{{ message }}</span>
+  </div>
+  {% endif %}
+
+  {% if error %}
+  <div class="login-error" style="margin-bottom: 16px;">
+    <span class="error-dot"></span>{{ error }}
+  </div>
+  {% endif %}
+
+  <!-- ================= ADD USER ================= -->
+  <section class="results-section">
+    <div class="section-header">
+      <div>
+        <span class="section-label">ADD NEW</span>
+        <h2>Create User</h2>
+      </div>
+    </div>
+
+    <form method="post" action="/users/add" class="login-form field-narrow">
+      <div class="input-group">
+        <label for="new_username">USERNAME</label>
+        <input type="text" id="new_username" name="username" placeholder="e.g. supervisor" required>
+      </div>
+      <div class="input-group">
+        <label for="new_password">PASSWORD</label>
+        <input type="password" id="new_password" name="password" placeholder="Set a password" required>
+      </div>
+      <div class="input-group">
+        <label for="new_role">ROLE</label>
+        <select id="new_role" name="role" class="select-field">
+          <option value="operator">Operator — can use dashboard</option>
+          <option value="viewer">Viewer — view only</option>
+          <option value="admin">Admin — full access</option>
+        </select>
+      </div>
+      <button type="submit" class="primary-button" style="justify-content: center;">
+        <span>+</span> Create User
+      </button>
+    </form>
+  </section>
+
+  <!-- ================= USERS LIST ================= -->
+  <section class="camera-section" style="margin-top: 25px;">
+    <div class="section-header">
+      <div>
+        <span class="section-label">ALL ACCOUNTS</span>
+        <h2>Existing Users</h2>
+      </div>
+    </div>
+
+    <table class="analytics-table">
+      <thead>
+        <tr>
+          <th>USERNAME</th>
+          <th>ROLE</th>
+          <th>CREATED</th>
+          <th>ACTIONS</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td class="cell-user">{{ u.username }}</td>
+          <td>
+            <form method="post" action="/users/update-role" class="inline-form">
+              <input type="hidden" name="user_id" value="{{ u.id }}">
+              <select name="role" class="select-field select-field-compact role-select role-{{ u.role }}"
+                <option value="admin" {% if u.role == 'admin' %}selected{% endif %}>Admin</option>
+                <option value="operator" {% if u.role == 'operator' %}selected{% endif %}>Operator</option>
+                <option value="viewer" {% if u.role == 'viewer' %}selected{% endif %}>Viewer</option>
+              </select>
+              {% if u.username != user %}
+              <button type="submit" class="secondary-button button-compact button-update">Update</button>
+              {% endif %}
+            </form>
+          </td>
+          <td class="cell-time">{{ u.created_at.strftime("%d %b %Y") }}</td>
+          <td>
+            {% if u.username != user %}
+            <form method="post" action="/users/delete" onsubmit="return confirm('Delete user {{ u.username }}? This cannot be undone.');">
+              <input type="hidden" name="user_id" value="{{ u.id }}">
+              <button type="submit" class="secondary-button button-compact button-danger">Delete</button>
+            </form>
+            {% else %}
+            <span class="you-tag">(you)</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+</main>
+
+{% endblock %}

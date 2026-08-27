@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}AI Vision Detection System{% endblock %}</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/static/style.css?v=6">
+</head>
+<body>
+
+  <!-- ================= TOP NAVIGATION ================= -->
+  <nav class="app-topnav">
+    <div class="app-topnav-brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2"/>
+        </svg>
+      </div>
+      <div class="app-topnav-brand-text">
+        <span class="brand-eyebrow">AI VISION</span>
+        <strong>Console</strong>
+      </div>
+    </div>
+
+    <div class="app-topnav-tabs">
+      <a href="/" class="nav-tab {% if active_page == 'dashboard' %}active{% endif %}">Dashboard</a>
+      <a href="/analytics" class="nav-tab {% if active_page == 'analytics' %}active{% endif %}">Analytics</a>
+      {% if role == 'admin' %}
+      <a href="/users" class="nav-tab {% if active_page == 'users' %}active{% endif %}">Users</a>
+      {% endif %}
+      {% if role == 'admin' %}
+      <a href="/audit-logs" class="nav-tab {% if active_page == 'audit_logs' %}active{% endif %}">Audit Logs</a>
+      {% endif %}
+      {% if role == 'admin' %}
+      <a href="/settings" class="nav-tab {% if active_page == 'settings' %}active{% endif %}">Settings</a>
+      {% endif %}
+    </div>
+
+    <div class="app-topnav-right">
+      <div class="app-topnav-user">
+        <div class="app-topnav-avatar">{{ user[0]|upper if user else "?" }}</div>
+        <div class="app-topnav-user-info">
+          <strong>{{ user }}</strong>
+          <span>{{ role|upper }}</span>
+        </div>
+      </div>
+      <a href="/logout" class="secondary-button logout-button">Logout</a>
+    </div>
+  </nav>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <div class="main-content">
+    {% block content %}{% endblock %}
+  </div>
+
+</body>
+</html>

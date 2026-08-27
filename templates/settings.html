@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-text">
+      <span class="brand-eyebrow">SYSTEM CONFIGURATION</span>
+      <h1>Settings</h1>
+    </div>
+  </div>
+</header>
+
+<main class="dashboard" style="grid-template-columns: 1fr;">
+
+  {% if message %}
+  <div class="analytics-note">
+    <span>ⓘ</span><span>{{ message }}</span>
+  </div>
+  {% endif %}
+
+  <form method="post" action="/settings/update">
+
+    <!-- ================= CAMERA CONFIG ================= -->
+    <section class="camera-section">
+      <div class="section-header">
+        <div>
+          <span class="section-label">CAMERA</span>
+          <h2>Camera Configuration</h2>
+        </div>
+      </div>
+
+      <div class="input-group field-narrow">
+        <label for="camera_resolution">RESOLUTION</label>
+        <select id="camera_resolution" name="camera_resolution" class="select-field">
+          <option value="640x480" {% if settings.camera_resolution == '640x480' %}selected{% endif %}>640 × 480 — Fast, lower quality</option>
+          <option value="1280x720" {% if settings.camera_resolution == '1280x720' %}selected{% endif %}>1280 × 720 — Balanced (recommended)</option>
+          <option value="1920x1080" {% if settings.camera_resolution == '1920x1080' %}selected{% endif %}>1920 × 1080 — Sharp, slower</option>
+        </select>
+        <p class="field-hint">
+          Applied the next time a user clicks "Start Camera" on the Dashboard.
+        </p>
+      </div>
+    </section>
+
+    <!-- ================= DETECTION THRESHOLDS ================= -->
+    <section class="results-section" style="margin-top: 25px;">
+      <div class="section-header">
+        <div>
+          <span class="section-label">MODEL ACCURACY</span>
+          <h2>Detection Thresholds</h2>
+        </div>
+      </div>
+      <p class="section-subtext">
+        Lower values detect more (but may include false positives). Higher values are stricter (fewer false positives, but may miss real detections).
+      </p>
+
+      <div class="threshold-stack">
+
+        <!-- People confidence -->
+        <div class="input-group">
+          <label for="people_confidence">
+            PEOPLE DETECTION CONFIDENCE
+            <span id="peopleVal" class="input-value">{{ settings.people_confidence }}</span>
+          </label>
+          <input type="range" id="people_confidence" name="people_confidence"
+                 min="0.1" max="0.9" step="0.05"
+                 value="{{ settings.people_confidence }}"
+                 oninput="document.getElementById('peopleVal').textContent = this.value"
+                 style="width: 100%;">
+        </div>
+
+        <!-- Object confidence -->
+        <div class="input-group">
+          <label for="object_confidence">
+            OBJECT DETECTION CONFIDENCE
+            <span id="objectValSetting" class="input-value">{{ settings.object_confidence }}</span>
+          </label>
+          <input type="range" id="object_confidence" name="object_confidence"
+                 min="0.1" max="0.9" step="0.05"
+                 value="{{ settings.object_confidence }}"
+                 oninput="document.getElementById('objectValSetting').textContent = this.value"
+                 style="width: 100%;">
+        </div>
+
+        <!-- Face confidence -->
+        <div class="input-group">
+          <label for="face_confidence">
+            FACE DETECTION CONFIDENCE
+            <span id="faceVal" class="input-value">{{ settings.face_confidence }}</span>
+          </label>
+          <input type="range" id="face_confidence" name="face_confidence"
+                 min="0.1" max="0.9" step="0.05"
+                 value="{{ settings.face_confidence }}"
+                 oninput="document.getElementById('faceVal').textContent = this.value"
+                 style="width: 100%;">
+        </div>
+
+        <!-- Hand confidence -->
+        <div class="input-group">
+          <label for="hand_confidence">
+            HAND DETECTION CONFIDENCE
+            <span id="handVal" class="input-value">{{ settings.hand_confidence }}</span>
+          </label>
+          <input type="range" id="hand_confidence" name="hand_confidence"
+                 min="0.1" max="0.9" step="0.05"
+                 value="{{ settings.hand_confidence }}"
+                 oninput="document.getElementById('handVal').textContent = this.value"
+                 style="width: 100%;">
+        </div>
+
+        <!-- Finger threshold -->
+        <div class="input-group">
+          <label for="finger_threshold">
+            FINGER STRAIGHTNESS THRESHOLD (DEGREES)
+            <span id="fingerVal" class="input-value">{{ settings.finger_threshold }}°</span>
+          </label>
+          <input type="range" id="finger_threshold" name="finger_threshold"
+                 min="130" max="175" step="1"
+                 value="{{ settings.finger_threshold }}"
+                 oninput="document.getElementById('fingerVal').textContent = this.value + '°'"
+                 style="width: 100%;">
+        </div>
+
+      </div>
+    </section>
+
+    <div style="margin-top: 25px;">
+      <button type="submit" class="primary-button">
+        <span>✓</span> Save Settings
+      </button>
+    </div>
+
+  </form>
+
+</main>
+
+{% endblock %}

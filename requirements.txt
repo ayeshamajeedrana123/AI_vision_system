@@ -13,3 +13,5 @@ torchaudio
 itsdangerous
 bcrypt
 python-multipart
+sqlalchemy
+tzdata

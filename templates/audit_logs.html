@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Audit Logs{% endblock %}
+
+{% block content %}
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-text">
+      <span class="brand-eyebrow">SECURITY & ACTIVITY</span>
+      <h1>Audit Logs</h1>
+    </div>
+  </div>
+</header>
+
+
+<main class="dashboard" style="grid-template-columns: 1fr;">
+
+  <section class="camera-section">
+
+    <div class="section-header">
+      <div>
+        <span class="section-label">EVENT HISTORY</span>
+        <h2>Recent Activity</h2>
+      </div>
+    </div>
+
+
+    <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+
+      <thead>
+        <tr style="
+          text-align: left;
+          border-bottom: 1px solid var(--line);
+          color: var(--muted);
+          font-family: var(--font-mono);
+          font-size: 10px;
+          letter-spacing: 1px;
+        ">
+          <th style="padding: 10px 8px;">TIME</th>
+          <th style="padding: 10px 8px;">USER</th>
+          <th style="padding: 10px 8px;">ACTION</th>
+          <th style="padding: 10px 8px;">DETAILS</th>
+        </tr>
+      </thead>
+
+
+      <tbody>
+
+        {% for log in logs %}
+
+        <tr style="border-bottom: 1px solid var(--line);">
+
+          <td style="
+            padding: 10px 8px;
+            color: var(--muted-2);
+            font-family: var(--font-mono);
+          ">
+            {{ log.display_time }}
+          </td>
+
+
+          <td style="padding: 10px 8px;">
+            {{ log.username }}
+          </td>
+
+
+          <td style="padding: 10px 8px;">
+
+            <span style="
+              font-family: var(--font-mono);
+              font-size: 10px;
+              padding: 3px 8px;
+              border-radius: 20px;
+              background: var(--cyan-dim);
+              color: var(--cyan);
+            ">
+              {{ log.action }}
+            </span>
+
+          </td>
+
+
+          <td style="
+            padding: 10px 8px;
+            color: var(--muted);
+          ">
+            {{ log.details or "—" }}
+          </td>
+
+
+        </tr>
+
+        {% endfor %}
+
+      </tbody>
+
+    </table>
+
+
+  </section>
+
+</main>
+
+{% endblock %}

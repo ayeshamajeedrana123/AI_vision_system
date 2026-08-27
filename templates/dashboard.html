@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — AI Vision Detection System{% endblock %}
+
+{% block content %}
+
+  <!-- ================= PAGE HEADER ================= -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-text">
+        <span class="brand-eyebrow">AI VISION DETECTION SYSTEM</span>
+        <h1>Machine Vision Console</h1>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="system-status">
+        <span class="status-dot"></span>
+        <span id="statusText">SYS.READY</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= MAIN ================= -->
+  <main class="dashboard">
+
+    <!-- ================= CAMERA SECTION ================= -->
+    <section class="camera-section">
+      <div class="section-header">
+        <div>
+          <span class="section-label">LIVE STREAM ANALYSIS</span>
+          <h2>Camera Feed</h2>
+        </div>
+        <div class="live-badge"><span></span>LIVE</div>
+      </div>
+
+      <div class="camera-frame">
+        <div class="camera-container">
+          <video id="camera" autoplay playsinline muted></video>
+
+          <div id="cameraPlaceholder" class="camera-placeholder">
+            <div class="camera-icon">
+              <svg viewBox="0 0 32 32" width="22" height="22" fill="none">
+                <circle cx="16" cy="16" r="10.5" stroke="currentColor" stroke-width="1.6"/>
+                <circle cx="16" cy="16" r="2.2" fill="currentColor"/>
+              </svg>
+            </div>
+            <h3>Camera offline</h3>
+            <p>Start the camera, then click "Run detection" to analyze the current frame. Detection runs on capture, not continuously.</p>
+          </div>
+
+          <div id="scanLine" class="scan-line"></div>
+
+          <div class="corner corner-tl"></div>
+          <div class="corner corner-tr"></div>
+          <div class="corner corner-bl"></div>
+          <div class="corner corner-br"></div>
+
+          <div class="camera-info">
+            <span id="cameraStatus">Camera not started</span>
+            <span class="camera-info-divider">·</span>
+            <span id="resolutionReadout">—×—</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="camera-controls">
+        <button id="startCamera" class="primary-button">
+          <span>▶</span>
+          Start camera
+        </button>
+
+        <button id="stopCamera" class="secondary-button" disabled>
+          <span>■</span>
+          Stop camera
+        </button>
+
+        {% if role != 'viewer' %}
+        <button id="detectButton" class="secondary-button accent-button">
+          <span>◎</span>
+          Run detection
+        </button>
+        {% endif %}
+      </div>
+
+      <!-- ================= ACTIVITY TREND ================= -->
+      <div class="analysis-panel" style="margin-top: 18px;">
+        <div class="analysis-header">
+          <div>
+            <span class="section-label">USAGE TREND</span>
+            <h3>Detection Activity — Last 7 Days</h3>
+          </div>
+        </div>
+        {% if chart_labels %}
+          <canvas id="dashboardActivityChart" height="70"></canvas>
+        {% else %}
+          <div class="empty-state">No detection activity yet. Run a detection above to start tracking trends.</div>
+        {% endif %}
+      </div>
+    </section>
+
+    <!-- ================= RESULTS ================= -->
+    <section class="results-section">
+      <div class="section-header">
+        <div>
+          <span class="section-label">TRACKING METRICS</span>
+          <h2>Analysis Results</h2>
+        </div>
+      </div>
+
+      <div class="results-grid">
+
+        <div class="result-card">
+          <div class="result-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="7" r="3.2"/><path d="M5.5 21c0-4 3-6.5 6.5-6.5s6.5 2.5 6.5 6.5"/></svg>
+          </div>
+          <div class="result-name">People Count</div>
+          <div class="result-number" id="peopleCount">0</div>
+        </div>
+
+        <div class="result-card">
+          <div class="result-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="4" width="14" height="17" rx="6"/><path d="M9 10h.01M15 10h.01M9 15c1 1 5 1 6 0"/></svg>
+          </div>
+          <div class="result-name">Faces Found</div>
+          <div class="result-number" id="faceCount">0</div>
+        </div>
+
+        <div class="result-card">
+          <div class="result-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 12V6a1.6 1.6 0 013.2 0v5M11.2 11V4.8a1.6 1.6 0 013.2 0V11M14.4 11V6a1.6 1.6 0 013.2 0v7M8 12l-1.6 1.6c-1 1-1.2 2.4-.4 3.6l1.6 2.4c.7 1 1.9 1.6 3.1 1.6h3.7c1.9 0 3.5-1.4 3.7-3.3L18.5 12"/></svg>
+          </div>
+          <div class="result-name">Hands Tracked</div>
+          <div class="result-number" id="handCount">0</div>
+        </div>
+
+        <div class="result-card">
+          <div class="result-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v11M12 3l-3 3M12 3l3 3"/><path d="M7 12l-2 2.5c-1.3 1.6-1 4 .7 5.2l1.6 1.1c1.9 1.3 4.5 1 6-.8l3.2-3.8"/></svg>
+          </div>
+          <div class="result-name">Fingers Up</div>
+          <div class="result-number" id="fingerCount">0</div>
+        </div>
+
+        <div class="result-card">
+          <div class="result-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M8 9V6.5A2.5 2.5 0 0110.5 4h3A2.5 2.5 0 0116 6.5V9"/></svg>
+          </div>
+          <div class="result-name">Objects Detected</div>
+          <div class="result-number" id="objectCount">0</div>
+        </div>
+      </div>
+
+      <div class="analysis-panel">
+        <div class="analysis-header">
+          <div>
+            <span class="section-label">PIPELINE STATUS</span>
+            <h3>Detection Pipeline</h3>
+          </div>
+          <div id="analysisStatus" class="analysis-status">Standby</div>
+        </div>
+
+        <div class="info-row">
+          <span>People detection</span>
+          <strong id="peopleStatus">Ready</strong>
+        </div>
+        <div class="info-row">
+          <span>Face detection</span>
+          <strong id="faceStatus">Ready</strong>
+        </div>
+        <div class="info-row">
+          <span>Hand detection</span>
+          <strong id="handStatus">Ready</strong>
+        </div>
+        <div class="info-row">
+          <span>Finger recognition</span>
+          <strong id="fingerStatus">Ready</strong>
+        </div>
+        <div class="info-row">
+          <span>Object detection</span>
+          <strong id="objectStatus">Ready</strong>
+        </div>
+        <div class="info-row" style="border-top: none; padding-top: 4px;">
+          <span id="objectBreakdown" style="font-size: 11px; color: var(--muted-2);">Bags, phones, laptops, etc.</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer>
+    <div>AI Vision Detection System</div>
+    <div class="stack-badges">
+      <span>FastAPI</span>
+      <span>MediaPipe</span>
+      <span>Roboflow</span>
+    </div>
+  </footer>
+
+  <script src="/static/style.js?v=3"></script>
+
+  {% if chart_labels %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    const dashLabels = {{ chart_labels | tojson }};
+    const dashValues = {{ chart_values | tojson }};
+
+    if (dashLabels.length > 0) {
+      const dashCtx = document.getElementById('dashboardActivityChart').getContext('2d');
+      new Chart(dashCtx, {
+        type: 'line',
+        data: {
+          labels: dashLabels,
+          datasets: [{
+            label: 'Detection Runs',
+            data: dashValues,
+            borderColor: '#22D3A8',
+            backgroundColor: 'rgba(34, 211, 168, 0.08)',
+            tension: 0.35,
+            fill: true,
+            pointBackgroundColor: '#22D3A8',
+            pointBorderColor: '#161B22',
+            pointBorderWidth: 2,
+            pointRadius: 4,
+            pointHoverRadius: 6,
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { labels: { color: '#8B949E', font: { family: 'IBM Plex Mono', size: 11 } } }
+          },
+          scales: {
+            x: {
+              ticks: { color: '#8B949E', font: { family: 'IBM Plex Mono', size: 10 } },
+              grid: { color: 'rgba(255,255,255,0.06)' }
+            },
+            y: {
+              ticks: { color: '#8B949E', font: { family: 'IBM Plex Mono', size: 10 }, stepSize: 1 },
+              grid: { color: 'rgba(255,255,255,0.06)' },
+              beginAtZero: true
+            }
+          }
+        }
+      });
+    }
+  </script>
+  {% endif %}
+
+{% endblock %}

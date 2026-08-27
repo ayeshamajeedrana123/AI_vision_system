@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+{% block title %}Analytics{% endblock %}
+{% block content %}
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-text">
+      <span class="brand-eyebrow">DATA OVERVIEW</span>
+      <h1>Analytics</h1>
+    </div>
+  </div>
+</header>
+
+<main class="dashboard" style="grid-template-columns: 1fr;">
+
+  <!-- ================= RUNS BANNER (HEADER-LEVEL STAT) ================= -->
+  <div class="runs-banner">
+    <div class="runs-banner-left">
+      <div class="runs-banner-icon dial-frame">◎</div>
+      <div>
+        <div class="runs-banner-label">SYSTEM ACTIVITY</div>
+        <div class="runs-banner-title">Total Detection Runs</div>
+        <div class="runs-banner-sub">Number of times "Run Detection" was clicked</div>
+      </div>
+    </div>
+    <div class="runs-banner-value">{{ total_runs }}</div>
+  </div>
+
+  <!-- ================= DETECTION BREAKDOWN ================= -->
+  <section class="results-section">
+    <div class="section-header">
+      <div>
+        <span class="section-label">DETECTION BREAKDOWN</span>
+        <h2>What Was Found</h2>
+      </div>
+    </div>
+
+    <div class="stats-row">
+
+      <div class="stat-card">
+        <div class="stat-icon-row">
+          <div class="stat-icon-box">👤</div>
+          <span class="stat-tag">CUMULATIVE</span>
+        </div>
+        <div class="stat-value">{{ total_people }}</div>
+        <div class="stat-label">People Detected</div>
+        <div class="stat-sublabel">Avg {{ (total_people / total_runs) | round(1) if total_runs else 0 }} per run</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon-row">
+          <div class="stat-icon-box">◉</div>
+          <span class="stat-tag">CUMULATIVE</span>
+        </div>
+        <div class="stat-value">{{ total_faces }}</div>
+        <div class="stat-label">Faces Detected</div>
+        <div class="stat-sublabel">Avg {{ (total_faces / total_runs) | round(1) if total_runs else 0 }} per run</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon-row">
+          <div class="stat-icon-box">✋</div>
+          <span class="stat-tag">CUMULATIVE</span>
+        </div>
+        <div class="stat-value">{{ total_hands }}</div>
+        <div class="stat-label">Hands Detected</div>
+        <div class="stat-sublabel">Avg {{ (total_hands / total_runs) | round(1) if total_runs else 0 }} per run</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon-row">
+          <div class="stat-icon-box">☝</div>
+          <span class="stat-tag">CUMULATIVE</span>
+        </div>
+        <div class="stat-value">{{ total_fingers }}</div>
+        <div class="stat-label">Fingers Detected</div>
+        <div class="stat-sublabel">Avg {{ (total_fingers / total_runs) | round(1) if total_runs else 0 }} per run</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon-row">
+          <div class="stat-icon-box">🎒</div>
+          <span class="stat-tag">CUMULATIVE</span>
+        </div>
+        <div class="stat-value">{{ total_objects }}</div>
+        <div class="stat-label">Objects Detected</div>
+        <div class="stat-sublabel">Avg {{ (total_objects / total_runs) | round(1) if total_runs else 0 }} per run</div>
+      </div>
+    </div>
+
+    <div class="analytics-note">
+      <span>ⓘ</span>
+      <span>Totals are cumulative across all {{ total_runs }} detection run{{ 's' if total_runs != 1 else '' }} — not a live camera count.</span>
+    </div>
+  </section>
+
+  <!-- ================= CHART ================= -->
+  <section class="camera-section" style="margin-top: 25px;">
+    <div class="section-header">
+      <div>
+        <span class="section-label">USAGE TREND</span>
+        <h2>Detection Activity — Last 7 Days</h2>
+      </div>
+    </div>
+    <p class="section-subtext">
+      Shows how many times detection was run each day, so you can spot usage patterns over the week.
+    </p>
+
+    {% if chart_labels %}
+      <canvas id="activityChart" height="80"></canvas>
+    {% else %}
+      <div class="empty-state">No detection activity in the last 7 days yet. Run some detections from the Dashboard to see data here.</div>
+    {% endif %}
+  </section>
+
+  <!-- ================= RECENT RUNS TABLE ================= -->
+  <section class="camera-section" style="margin-top: 25px;">
+    <div class="section-header">
+      <div>
+        <span class="section-label">RECENT</span>
+        <h2>Latest Detection Runs</h2>
+      </div>
+    </div>
+
+    <table class="analytics-table">
+      <thead>
+        <tr>
+          <th>TIME</th>
+          <th>USER</th>
+          <th>PEOPLE</th>
+          <th>FACES</th>
+          <th>HANDS</th>
+          <th>FINGERS</th>
+          <th>OBJECTS</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for run in recent_runs %}
+        <tr>
+          <td class="cell-time">{{ run.display_time }}</td>
+          <td class="cell-user">
+            {{ run.username }}
+            <span class="role-badge role-{{ run.role }}">{{ run.role }}</span>
+          </td>
+          <td class="cell-count">{{ run.people_count }}</td>
+          <td class="cell-count">{{ run.face_count }}</td>
+          <td class="cell-count">{{ run.hand_count }}</td>
+          <td class="cell-count">{{ run.finger_count }}</td>
+          <td class="cell-count cell-objects">
+            {{ run.object_details if run.object_details else "—" }}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="empty-state">No detection runs yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const labels = {{ chart_labels | tojson }};
+  const values = {{ chart_values | tojson }};
+
+  if (labels.length > 0) {
+    const styles = getComputedStyle(document.documentElement);
+    const accent = styles.getPropertyValue('--accent').trim();
+    const cyan = styles.getPropertyValue('--cyan').trim();
+    const muted = styles.getPropertyValue('--muted').trim();
+    const line = styles.getPropertyValue('--line').trim();
+    const panel = styles.getPropertyValue('--panel').trim();
+
+    const ctx = document.getElementById('activityChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Detection Runs',
+          data: values,
+          borderColor: accent,
+          backgroundColor: 'rgba(40, 64, 122, 0.08)',
+          tension: 0.35,
+          fill: true,
+          pointBackgroundColor: cyan,
+          pointBorderColor: panel,
+          pointBorderWidth: 2,
+          pointRadius: 5,
+          pointHoverRadius: 7,
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { labels: { color: muted, font: { family: 'IBM Plex Mono', size: 11 } } }
+        },
+        scales: {
+          x: {
+            ticks: { color: muted, font: { family: 'IBM Plex Mono', size: 10 } },
+            grid: { color: line }
+          },
+          y: {
+            ticks: { color: muted, font: { family: 'IBM Plex Mono', size: 10 }, stepSize: 1 },
+            grid: { color: line },
+            beginAtZero: true
+          }
+        }
+      }
+    });
+  }
+</script>
+
+{% endblock %}
